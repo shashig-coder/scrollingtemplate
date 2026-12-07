@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhotoScroll Studio - Scrolling Photo Backgrounds for Reels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--card:#0d0d0d;--bd:#2a2a2a;--mut:#a1a1aa;--acc:#3b82f6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:#fff;font:13px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.005em;min-height:100vh}
+.ico{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--bd);position:sticky;top:0;background:rgba(0,0,0,.88);backdrop-filter:blur(10px);z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;letter-spacing:-.02em}
+.logo{width:30px;height:30px;border-radius:9px;background:#fff;color:#000;display:grid;place-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 15px;border-radius:999px;border:1px solid var(--bd);background:transparent;color:#fff;font:500 12px inherit;font-family:inherit;cursor:pointer;transition:.15s}
+.btn:hover{background:#161616;border-color:#3a3a3a}.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn.pri{background:#fff;color:#000;border-color:#fff;font-weight:600}.btn.pri:hover{background:#e4e4e7}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.sm{padding:6px 11px;font-size:11.5px}
+.btn.sm.on{background:#262626;border-color:#4a4a4a;color:#fff}
+main{display:grid;grid-template-columns:1fr 390px;gap:20px;padding:20px;max-width:1280px;margin:0 auto;align-items:start}
+.stage{display:flex;flex-direction:column;align-items:center;gap:14px;min-width:0;position:sticky;top:76px}
+.seg{display:flex;gap:4px;padding:4px;border:1px solid var(--bd);border-radius:999px;background:var(--card);flex-wrap:wrap}
+.seg.full{border-radius:12px;width:100%}
+.seg.full button{flex:1;border-radius:9px;text-align:center;padding:6px 8px}
+.seg button{border:0;background:transparent;color:var(--mut);padding:6px 13px;border-radius:999px;font:500 12px inherit;font-family:inherit;cursor:pointer;transition:.12s}
+.seg button:hover{color:#e4e4e7}
+.seg button.on{background:#262626;color:#fff}
+#frame{position:relative;background:#000;border:1px solid var(--bd);border-radius:16px;overflow:hidden;max-width:100%}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bar{display:flex;align-items:center;gap:10px;width:100%;max-width:560px}.bar input{flex:1}#tm{color:var(--mut);font-variant-numeric:tabular-nums;min-width:86px;text-align:right}
+.panel{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.ttl{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.subttl{font-size:11.5px;color:var(--mut);margin-bottom:5px;display:block}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.presets{display:flex;gap:6px;flex-wrap:wrap}
+.fld label{display:flex;justify-content:space-between;color:var(--mut);margin-bottom:5px;font-size:12px}.fld label b{color:#fff;font-weight:600}
+input[type=range]{width:100%;accent-color:#fff;height:4px;cursor:pointer}
+input[type=number],select{background:#0a0a0a;border:1px solid var(--bd);border-radius:10px;color:#fff;padding:7px 10px;font:inherit;width:100%;cursor:pointer}
+input[type=color]{width:38px;height:28px;border:1px solid var(--bd);border-radius:8px;background:none;padding:2px;cursor:pointer}
+#drop{border:1px dashed #3a3a3a;border-radius:14px;padding:16px;text-align:center;color:var(--mut);cursor:pointer;transition:.15s}#drop.hv,#drop:hover{border-color:#fff;color:#fff}
+.ph-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ph-bar[hidden]{display:none}
+.ph-cnt{font-size:12px;color:#e4e4e7;font-weight:500}
+.ph-acts{display:flex;gap:6px}
+#thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-height:220px;overflow-y:auto;padding-right:2px;scrollbar-width:thin;scrollbar-color:#3a3a3a transparent;-webkit-overflow-scrolling:touch}
+#thumbs:empty{display:none}
+#thumbs::-webkit-scrollbar{width:5px}
+#thumbs::-webkit-scrollbar-track{background:transparent}
+#thumbs::-webkit-scrollbar-thumb{background:#3a3a3a;border-radius:999px}
+.th{position:relative;aspect-ratio:1/1;border-radius:8px;overflow:hidden;border:1px solid var(--bd);background:#141414;cursor:grab;transition:transform .12s,border-color .12s,opacity .12s;user-select:none}
+.th:active{cursor:grabbing}
+.th.dragging{opacity:.4;transform:scale(.95)}
+.th.drag-over{border-color:#fff;box-shadow:0 0 0 1px #fff}
+.th img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.th button{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.72);color:#fff;cursor:pointer;display:grid;place-items:center}
+.th button:hover{background:rgba(0,0,0,.92)}
+.th button .ico{width:11px;height:11px}
+.bg-sec{display:flex;flex-direction:column;gap:10px}
+.bg-sec[hidden]{display:none}
+.bg-prev{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--bd);border-radius:12px;background:#08080a}
+.bg-prev[hidden]{display:none}
+.bg-thumb{width:54px;height:54px;border-radius:8px;object-fit:cover;background:#141414;border:1px solid var(--bd);flex-shrink:0}
+.bg-meta{min-width:0;flex:1}
+.bg-name{font-size:12px;font-weight:500;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bg-info{font-size:11px;color:var(--mut);margin-top:2px}
+.divline{height:1px;background:var(--bd);margin:2px 0}
+.cpick{display:flex;align-items:center;gap:8px;flex:1;min-width:120px}
+.cpick span{color:var(--mut);font-size:12px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;place-items:center;z-index:9}#modal.open{display:grid}
+.mbox{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:22px;width:min(380px,90vw);display:flex;flex-direction:column;gap:12px}
+.pt{height:6px;background:#1f1f1f;border-radius:9px;overflow:hidden}#xfill{height:100%;width:0;background:#fff;transition:width .2s}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111;border:1px solid var(--bd);border-radius:12px;padding:10px 16px;display:none;z-index:10;max-width:90vw;text-align:center}
+@media(max-width:900px){
+  header{padding:12px 14px}
+  main{grid-template-columns:1fr;padding:12px;gap:14px}
+  .stage{position:static;gap:10px}
+  .seg button{padding:6px 10px;font-size:11.5px}
+  .seg.full button{padding:6px 5px;font-size:11.5px}
+  #thumbs{grid-template-columns:repeat(4,1fr);max-height:190px}
+}
+</style></head><body>
+<header><div class="brand"><div class="logo"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="18" rx="2"/><rect x="13" y="3" width="8" height="18" rx="2"/></svg></div>PhotoScroll Studio</div>
+<button class="btn pri" id="bExp"><svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export MP4</button></header>
+<main>
+<section class="stage">
+<div class="seg" id="asp"><button data-a="9:16" class="on">9:16</button><button data-a="1:1">1:1</button><button data-a="16:9">16:9</button></div>
+<div id="frame"><canvas id="cv"></canvas></div>
+<div class="bar"><button class="btn" id="bPlay" aria-label="Play or pause"></button><input type="range" id="seek" min="0" max="1000" value="0"><span id="tm">0.0 / 10.0s</span></div>
+</section>
+<aside class="panel">
+<div class="card">
+<div class="ttl">Quick Presets</div>
+<div class="presets" id="presets">
+<button class="btn sm" data-p="yt">YouTube thumbnails reel</button>
+<button class="btn sm" data-p="ig">Instagram grid</button>
+<button class="btn sm" data-p="wall">Photo wall</button>
+</div>
+</div>
+<div class="card"><div class="ttl">Photos</div>
+<div id="drop"><svg class="ico" viewBox="0 0 24 24" style="margin:0 auto 6px;display:block"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Drop photos here or click to browse<div id="cnt" style="margin-top:4px;font-size:11px">Sample cards are shown until you add photos</div></div>
+<div class="ph-bar" id="phBar" hidden>
+<span class="ph-cnt" id="phCnt">0 photos added</span>
+<div class="ph-acts">
+<button class="btn sm" id="bPhShuf" type="button" title="Shuffle photo order">Shuffle</button>
+<button class="btn sm" id="bPhClr" type="button" title="Remove all photos">Clear all</button>
+</div>
+</div>
+<div id="thumbs"></div><input type="file" id="fPh" accept="image/*" multiple hidden></div>
+<div class="card">
+<div class="ttl">Layout &amp; Ratio</div>
+<div>
+<span class="subttl">Layout</span>
+<div class="seg full" id="lay"><button data-l="single" class="on">Single</button><button data-l="multiple">Multiple</button></div>
+</div>
+<div class="fld">
+<label for="ratio">Photo ratio</label>
+<select id="ratio">
+<option value="16:9">YouTube 16:9</option>
+<option value="4:5">Instagram Portrait 4:5</option>
+<option value="1:1">Square 1:1</option>
+<option value="9:16">Reel/Story 9:16</option>
+<option value="3:4">Classic 3:4</option>
+<option value="original">Original (keep aspect ratio)</option>
+</select>
+</div>
+<div>
+<span class="subttl">Photo fit</span>
+<div class="seg full" id="fit"><button data-f="cover" class="on">Cover</button><button data-f="contain">Contain</button></div>
+</div>
+</div>
+
+<div class="card" id="bgCard">
+<div class="ttl">Background</div>
+<div class="seg full" id="bgType">
+<button data-t="color" class="on">Color</button>
+<button data-t="image">Image</button>
+<button data-t="video">Video</button>
+<button data-t="animated">Animated</button>
+</div>
+
+<div class="bg-sec" id="bgSec_color">
+<div class="seg full" id="bgColMode">
+<button data-cm="solid" class="on">Solid</button>
+<button data-cm="gradient">Gradient</button>
+</div>
+<div class="row">
+<div class="cpick"><span>Color 1</span><input type="color" id="bgc" value="#0b0b0f"></div>
+<div class="cpick" id="bgc2Wrap" style="display:none"><span>Color 2</span><input type="color" id="bgc2" value="#4c1d95"></div>
+</div>
+<div class="fld" id="bgAngWrap" style="display:none">
+<label>Gradient angle <b id="v_bgAngle">135°</b></label>
+<input type="range" id="s_bgAngle" min="0" max="360" value="135">
+</div>
+</div>
+
+<div class="bg-sec" id="bgSec_image" hidden>
+<div class="row">
+<button class="btn" id="bBgImg">Choose image</button>
+<button class="btn" id="bBgImgX" disabled>Remove</button>
+</div>
+<input type="file" id="fBgImg" accept="image/*" hidden>
+<div class="bg-prev" id="bgImgPrev" hidden>
+<img class="bg-thumb" id="bgImgThumb" alt="">
+<div class="bg-meta"><div class="bg-name" id="bgImgName"></div><div class="bg-info" id="bgImgInfo"></div></div>
+</div>
+<div>
+<span class="subttl">Image fit</span>
+<div class="seg full" id="bgImgFit"><button data-bf="cover" class="on">Cover</button><button data-bf="contain">Contain</button></div>
+</div>
+<div class="fld">
+<label>Slow zoom (Ken Burns) <b id="v_bgZoom">0%</b></label>
+<input type="range" id="s_bgZoom" min="0" max="40" value="0">
+</div>
+</div>
+
+<div class="bg-sec" id="bgSec_video" hidden>
+<div class="row">
+<button class="btn" id="bBgVid">Choose video</button>
+<button class="btn" id="bBgVidX" disabled>Remove</button>
+</div>
+<input type="file" id="fBgVid" accept="video/*" hidden>
+<div class="bg-prev" id="bgVidPrev" hidden>
+<img class="bg-thumb" id="bgVidThumb" alt="">
+<div class="bg-meta"><div class="bg-name" id="bgVidName"></div><div class="bg-info" id="bgVidInfo"></div></div>
+</div>
+<div class="fld">
+<label for="bgLoop">Loop style</label>
+<select id="bgLoop">
+<option value="normal">Normal loop</option>
+<option value="crossfade">Crossfade loop</option>
+<option value="pingpong">Ping-pong</option>
+</select>
+</div>
+<div class="fld" id="bgXfadeWrap" style="display:none">
+<label>Crossfade length <b id="v_bgXfade">0.8s</b></label>
+<input type="range" id="s_bgXfade" min="0.3" max="2.0" step="0.1" value="0.8">
+</div>
+<div style="color:var(--mut);font-size:11px">Always muted &amp; cover-cropped. Audio is never exported.</div>
+</div>
+
+<div class="bg-sec" id="bgSec_animated" hidden>
+<div class="fld">
+<label for="bgAnim">Pattern</label>
+<select id="bgAnim">
+<option value="blobs">Floating blobs</option>
+<option value="gradient">Moving gradient</option>
+<option value="dots">Dot grid drift</option>
+</select>
+</div>
+<div class="row">
+<div class="cpick"><span>Base</span><input type="color" id="bgAnimC1" value="#0b0b0f"></div>
+<div class="cpick"><span>Accent</span><input type="color" id="bgAnimC2" value="#6d28d9"></div>
+</div>
+<div class="fld">
+<label>Loop speed (cycles) <b id="v_bgAnimCycles">1x</b></label>
+<input type="range" id="s_bgAnimCycles" min="1" max="4" step="1" value="1">
+</div>
+</div>
+
+<div class="divline"></div>
+<div class="fld">
+<label>Background blur <b id="v_bgBlur">0</b></label>
+<input type="range" id="s_bgBlur" min="0" max="100" value="0">
+</div>
+<div class="fld">
+<label>Background dim <b id="v_bgDim">0</b></label>
+<input type="range" id="s_bgDim" min="0" max="100" value="0">
+</div>
+</div>
+
+<div class="card"><div class="ttl">Animation</div>
+<div class="seg" id="modes"><button data-m="rise" class="on">Rise</button><button data-m="fall">Fall</button><button data-m="right">Right</button><button data-m="left">Left</button><button data-m="diagonal">Diagonal</button><button data-m="wall">Wall</button></div>
+<div id="sl" style="display:flex;flex-direction:column;gap:12px"></div>
+</div>
+
+<div class="card"><div class="ttl">Foreground video (optional)</div><div class="row"><button class="btn" id="bVid">Add video</button><button class="btn" id="bVidX">Remove</button></div><input type="file" id="fVid" accept="video/*" hidden>
+<div style="color:var(--mut);font-size:11px">The video appears as a rounded card in the center and keeps its own audio. Use Video size to adjust it.</div></div>
+<div class="card"><div class="ttl">Export</div>
+<div class="fld"><label>Output</label><select id="xmode"><option value="bg">Background only</option><option value="video">Background with video</option></select></div>
+<div class="row"><div class="fld" style="flex:1"><label>Frame rate</label><select id="fps"><option>30</option><option>60</option></select></div><div class="fld" style="flex:1"><label>Length (sec)</label><input type="number" id="dur" value="10" min="2" max="120"></div></div></div>
+</aside></main>
+<div id="modal"><div class="mbox"><div style="font-weight:600;font-size:15px">Exporting MP4</div><div id="xstatus" style="color:var(--mut)">Preparing...</div><div class="pt"><div id="xfill"></div></div><button class="btn" id="xcancel">Cancel</button></div></div>
+<div id="toast"></div>
+<script>
+(() => {
+'use strict';
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  class MiniMp4Muxer {
+    constructor({ width, height, fps, videoDescription, audioConfig }) {
+      this.width = width; this.height = height; this.fps = fps;
+      this.videoTimescale = 90000; this.videoDelta = Math.round(this.videoTimescale / fps);
+      this.videoDescription = videoDescription ? new Uint8Array(videoDescription) : null;
+      this.audioConfig = audioConfig || null;
+      this.videoSamples = []; this.audioSamples = [];
+    }
+    addVideoChunk(chunk) {
+      const data = new Uint8Array(chunk.byteLength); chunk.copyTo(data);
+      this.videoSamples.push({ data, isKey: chunk.type === 'key', duration: this.videoDelta });
+    }
+    addAudioChunk(chunk) {
+      const data = new Uint8Array(chunk.byteLength); chunk.copyTo(data);
+      const sr = this.audioConfig ? this.audioConfig.sampleRate : 48000;
+      const dur = chunk.duration ? Math.round((chunk.duration / 1_000_000) * sr) : 1024;
+      this.audioSamples.push({ data, duration: Math.max(1, dur) });
+    }
+    static u32(v) { return new Uint8Array([(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255]); }
+    static u16(v) { return new Uint8Array([(v >>> 8) & 255, v & 255]); }
+    static str(s) { return new Uint8Array([...s].map(c => c.charCodeAt(0))); }
+    static concat(...parts) {
+      const out = new Uint8Array(parts.reduce((a, b) => a + b.length, 0));
+      let off = 0; for (const p of parts) { out.set(p, off); off += p.length; } return out;
+    }
+    static box(type, ...payloads) { const body = MiniMp4Muxer.concat(...payloads); return MiniMp4Muxer.concat(MiniMp4Muxer.u32(8 + body.length), MiniMp4Muxer.str(type), body); }
+    static fullBox(type, version, flags, ...payloads) { return MiniMp4Muxer.box(type, new Uint8Array([version, (flags >>> 16) & 255, (flags >>> 8) & 255, flags & 255]), ...payloads); }
+    buildEsdsBox() {
+      const sr = this.audioConfig.sampleRate || 48000, ch = this.audioConfig.channels || 2;
+      let asc = this.audioConfig.description ? new Uint8Array(this.audioConfig.description) : null;
+      if (!asc || asc.length < 2) {
+        const srTable = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350];
+        let srIdx = srTable.indexOf(sr); if (srIdx === -1) srIdx = 3;
+        asc = new Uint8Array([(2 << 3) | (srIdx >> 1), ((srIdx & 1) << 7) | (ch << 3)]);
+      }
+      const dsi = MiniMp4Muxer.concat(new Uint8Array([0x05, asc.length]), asc);
+      const dcdBody = MiniMp4Muxer.concat(new Uint8Array([0x40, 0x15, 0, 0, 0]), MiniMp4Muxer.u32(192000), MiniMp4Muxer.u32(192000), dsi);
+      const dcd = MiniMp4Muxer.concat(new Uint8Array([0x04, dcdBody.length]), dcdBody);
+      const esBody = MiniMp4Muxer.concat(MiniMp4Muxer.u16(2), new Uint8Array([0x00]), dcd, new Uint8Array([0x06, 0x01, 0x02]));
+      return MiniMp4Muxer.fullBox('esds', 0, 0, MiniMp4Muxer.concat(new Uint8Array([0x03, esBody.length]), esBody));
+    }
+    buildTrack({ trackId, isVideo, timescale, duration, sampleEntry, samples, offsets }) {
+      const matrix = new Uint8Array([0,1,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,1,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0x40,0,0,0]);
+      const tkhd = MiniMp4Muxer.fullBox('tkhd', 0, 3, MiniMp4Muxer.u32(0), MiniMp4Muxer.u32(0), MiniMp4Muxer.u32(trackId), MiniMp4Muxer.u32(0), MiniMp4Muxer.u32(Math.round((duration / timescale) * 1000)), new Uint8Array(8), MiniMp4Muxer.u16(0), MiniMp4Muxer.u16(0), isVideo ? MiniMp4Muxer.u16(0) : MiniMp4Muxer.u16(0x0100), MiniMp4Muxer.u16(0), matrix, MiniMp4Muxer.u32(isVideo ? (this.width << 16) : 0), MiniMp4Muxer.u32(isVideo ? (this.height << 16) : 0));
+      const mdhd = MiniMp4Muxer.fullBox('mdhd', 0, 0, MiniMp4Muxer.u32(0), MiniMp4Muxer.u32(0), MiniMp4Muxer.u32(timescale), MiniMp4Muxer.u32(duration), MiniMp4Muxer.u16(0x55c4), MiniMp4Muxer.u16(0));
+      const hdlr = MiniMp4Muxer.fullBox('hdlr', 0, 0, MiniMp4Muxer.u32(0), MiniMp4Muxer.str(isVideo ? 'vide' : 'soun'), new Uint8Array(12), MiniMp4Muxer.str(isVideo ? 'VideoHandler\0' : 'SoundHandler\0'));
+      const xmhd = isVideo ? MiniMp4Muxer.fullBox('vmhd', 0, 1, new Uint8Array(8)) : MiniMp4Muxer.fullBox('smhd', 0, 0, new Uint8Array(4));
+      const dinf = MiniMp4Muxer.box('dinf', MiniMp4Muxer.fullBox('dref', 0, 0, MiniMp4Muxer.u32(1), MiniMp4Muxer.fullBox('url ', 0, 1)));
+      const stsd = MiniMp4Muxer.fullBox('stsd', 0, 0, MiniMp4Muxer.u32(1), sampleEntry);
+      const sttsEntries = [];
+      for (const s of samples) { if (sttsEntries.length && sttsEntries[sttsEntries.length - 1].delta === s.duration) sttsEntries[sttsEntries.length - 1].count++; else sttsEntries.push({ count: 1, delta: s.duration }); }
+      const sttsBuf = new Uint8Array(sttsEntries.length * 8), sttsView = new DataView(sttsBuf.buffer);
+      sttsEntries.forEach((e, i) => { sttsView.setUint32(i * 8, e.count); sttsView.setUint32(i * 8 + 4, e.delta); });
+      const stts = MiniMp4Muxer.fullBox('stts', 0, 0, MiniMp4Muxer.u32(sttsEntries.length), sttsBuf);
+      const stsc = MiniMp4Muxer.fullBox('stsc', 0, 0, MiniMp4Muxer.u32(1), MiniMp4Muxer.u32(1), MiniMp4Muxer.u32(1), MiniMp4Muxer.u32(1));
+      const stszBuf = new Uint8Array(samples.length * 4), stszView = new DataView(stszBuf.buffer);
+      samples.forEach((s, i) => stszView.setUint32(i * 4, s.data.length));
+      const stsz = MiniMp4Muxer.fullBox('stsz', 0, 0, MiniMp4Muxer.u32(0), MiniMp4Muxer.u32(samples.length), stszBuf);
+      const stcoBuf = new Uint8Array(offsets.length * 4), stcoView = new DataView(stcoBuf.buffer);
+      offsets.forEach((off, i) => stcoView.setUint32(i * 4, off));
+      const stco = MiniMp4Muxer.fullBox('stco', 0, 0, MiniMp4Muxer.u32(offsets.length), stcoBuf);
+      const stblParts = [stsd, stts, stsc, stsz, stco];
+      if (isVideo) {
+        const keyIndices = []; samples.forEach((s, i) => { if (s.isKey) keyIndices.push(i + 1); });
+        const stssBuf = new Uint8Array(keyIndices.length * 4), stssView = new DataView(stssBuf.buffer);
+        keyIndices.forEach((idx, i) => stssView.setUint32(i * 4, idx));
+        stblParts.push(MiniMp4Muxer.fullBox('stss', 0, 0, MiniMp4Muxer.u32(keyIndices.length), stssBuf));
+      }
+      return MiniMp4Muxer.box('trak', tkhd, MiniMp4Muxer.box('mdia', mdhd, hdlr, MiniMp4Muxer.box('minf', xmhd, dinf, MiniMp4Muxer.box('stbl', ...stblParts))));
+    }
+    finalize() {
+      const ftyp = MiniMp4Muxer.box('ftyp', MiniMp4Muxer.str('isom'), MiniMp4Muxer.u32(512), MiniMp4Muxer.str('isom'), MiniMp4Muxer.str('iso2'), MiniMp4Muxer.str('avc1'), MiniMp4Muxer.str('mp41'));
+      let cursor = ftyp.length + 8; const vOffsets = [], aOffsets = [], mdatParts = [];
+      for (const s of this.videoSamples) { vOffsets.push(cursor); mdatParts.push(s.data); cursor += s.data.length; }
+      for (const s of this.audioSamples) { aOffsets.push(cursor); mdatParts.push(s.data); cursor += s.data.length; }
+      const mdat = MiniMp4Muxer.box('mdat', ...mdatParts);
+      const vDuration = this.videoSamples.reduce((a, s) => a + s.duration, 0);
+      const avc1 = MiniMp4Muxer.box('avc1', new Uint8Array(6), MiniMp4Muxer.u16(1), new Uint8Array(16), MiniMp4Muxer.u16(this.width), MiniMp4Muxer.u16(this.height), MiniMp4Muxer.u32(0x00480000), MiniMp4Muxer.u32(0x00480000), MiniMp4Muxer.u32(0), MiniMp4Muxer.u16(1), new Uint8Array(32), MiniMp4Muxer.u16(0x0018), MiniMp4Muxer.u16(0xffff), this.videoDescription ? MiniMp4Muxer.box('avcC', this.videoDescription) : new Uint8Array(0));
+      const traks = [this.buildTrack({ trackId: 1, isVideo: true, timescale: this.videoTimescale, duration: vDuration, sampleEntry: avc1, samples: this.videoSamples, offsets: vOffsets })];
+      if (this.audioSamples.length && this.audioConfig) {
+        const sr = this.audioConfig.sampleRate || 48000, ch = this.audioConfig.channels || 2, aDuration = this.audioSamples.reduce((a, s) => a + s.duration, 0);
+        const sampleEntry = this.audioConfig.codec === 'opus'
+          ? MiniMp4Muxer.box('Opus', new Uint8Array(6), MiniMp4Muxer.u16(1), new Uint8Array(8), MiniMp4Muxer.u16(ch), MiniMp4Muxer.u16(16), new Uint8Array(4), MiniMp4Muxer.u32(sr << 16), MiniMp4Muxer.box('dOps', new Uint8Array([0, ch]), MiniMp4Muxer.u16(312), MiniMp4Muxer.u32(sr), MiniMp4Muxer.u16(0), new Uint8Array([0])))
+          : MiniMp4Muxer.box('mp4a', new Uint8Array(6), MiniMp4Muxer.u16(1), new Uint8Array(8), MiniMp4Muxer.u16(ch), MiniMp4Muxer.u16(16), new Uint8Array(4), MiniMp4Muxer.u32(sr << 16), this.buildEsdsBox());
+        traks.push(this.buildTrack({ trackId: 2, isVideo: false, timescale: sr, duration: aDuration, sampleEntry, samples: this.audioSamples, offsets: aOffsets }));
+      }
+      const matrix = new Uint8Array([0,1,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,1,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0x40,0,0,0]);
+      const mvhd = MiniMp4Muxer.fullBox('mvhd', 0, 0, MiniMp4Muxer.u32(0), MiniMp4Muxer.u32(0), MiniMp4Muxer.u32(1000), MiniMp4Muxer.u32(Math.round((vDuration / this.videoTimescale) * 1000)), MiniMp4Muxer.u32(0x00010000), MiniMp4Muxer.u16(0x0100), new Uint8Array(10), matrix, new Uint8Array(24), MiniMp4Muxer.u32(traks.length + 1));
+      return new Blob([ftyp, mdat, MiniMp4Muxer.box('moov', mvhd, ...traks)], { type: 'video/mp4' });
+    }
+  }
+
+  async function pickWebCodecsVideoConfig(w, h, fps) {
+    if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') return null;
+    for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42E01E']) {
+      const cfg = { codec, width: w, height: h, bitrate: 16_000_000, framerate: fps, avc: { format: 'avc' }, hardwareAcceleration: 'prefer-hardware' };
+      try { if ((await VideoEncoder.isConfigSupported(cfg)).supported) return cfg; } catch {}
+    }
+    return null;
+  }
+
+  async function encodeAudioTrackWebCodecs(file, statusEl) {
+    if (!file || typeof AudioEncoder === 'undefined' || typeof AudioData === 'undefined') return null;
+    try {
+      statusEl.textContent = 'Decoding original audio...';
+      const arrayBuf = await file.arrayBuffer();
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const audioCtx = new AudioCtx();
+      let audioBuffer;
+      try { audioBuffer = await audioCtx.decodeAudioData(arrayBuf); } finally { audioCtx.close().catch(() => {}); }
+      if (!audioBuffer || audioBuffer.numberOfChannels === 0) return null;
+
+      const sampleRate = audioBuffer.sampleRate, channels = Math.min(audioBuffer.numberOfChannels, 2);
+      let codecChoice = null;
+      for (const cand of [{ codec: 'mp4a.40.2', name: 'aac', bitrate: 192_000 }, { codec: 'opus', name: 'opus', bitrate: 128_000 }]) {
+        try { if ((await AudioEncoder.isConfigSupported({ codec: cand.codec, sampleRate, numberOfChannels: channels, bitrate: cand.bitrate })).supported) { codecChoice = cand; break; } } catch {}
+      }
+      if (!codecChoice) return null;
+
+      statusEl.textContent = `Encoding audio (${codecChoice.name.toUpperCase()})...`;
+      const encodedChunks = []; let audioDesc = null;
+      const encoder = new AudioEncoder({
+        output: (chunk, meta) => { if (meta?.decoderConfig?.description && !audioDesc) audioDesc = meta.decoderConfig.description; encodedChunks.push(chunk); },
+        error: err => console.warn('AudioEncoder error:', err)
+      });
+      encoder.configure({ codec: codecChoice.codec, sampleRate, numberOfChannels: channels, bitrate: codecChoice.bitrate });
+
+      const frameChunkSize = 4096, totalSamples = audioBuffer.length;
+      for (let offset = 0; offset < totalSamples; offset += frameChunkSize) {
+        const len = Math.min(frameChunkSize, totalSamples - offset), planar = new Float32Array(len * channels);
+        for (let ch = 0; ch < channels; ch++) planar.set(audioBuffer.getChannelData(ch).subarray(offset, offset + len), ch * len);
+        const audioData = new AudioData({ format: 'f32-planar', sampleRate, numberOfFrames: len, numberOfChannels: channels, timestamp: Math.round((offset / sampleRate) * 1_000_000), data: planar });
+        encoder.encode(audioData); audioData.close();
+      }
+      await encoder.flush(); encoder.close();
+      return { config: { codec: codecChoice.name, sampleRate, channels, description: audioDesc }, chunks: encodedChunks };
+    } catch { return null; }
+  }
+
+  /* ===== BACKGROUND & PHOTO BACKDROP ===== */
+  const BD_RATIOS = { '16:9': 16 / 9, '4:5': 4 / 5, '1:1': 1, '9:16': 9 / 16, '3:4': 3 / 4 };
+  const BD = {
+    enabled: true, card: false,
+    layout: 'single', ratio: '16:9', fit: 'cover', mode: 'rise',
+    speed: 30, size: 90, gap: 48, tilt: 0, radius: 22, border: 4, shadow: 40,
+    vsize: 72, blur: 0, dim: 10,
+    bgType: 'color', bgColMode: 'solid', bg: '#0b0b0f', bg2: '#4c1d95', bgAngle: 135,
+    bgImgFit: 'cover', bgZoom: 0,
+    bgLoop: 'crossfade', bgXfade: 0.8,
+    bgAnim: 'blobs', bgAnimC1: '#0b0b0f', bgAnimC2: '#6d28d9', bgAnimCycles: 1,
+    bgBlur: 0, bgDim: 0,
+    imgs: []
+  };
+  const BD_PH_CACHE = {};
+
+  // Runtime background media (not persisted in localStorage)
+  let bgImg = null; // { src: canvas, w, h, url, name }
+  let bgVid = { has: false, url: '', name: '', dur: 0, w: 0, h: 0, thumbUrl: '' };
+  const bgV1 = document.createElement('video');
+  const bgV2 = document.createElement('video');
+  [bgV1, bgV2].forEach(v => { v.muted = true; v.playsInline = true; v.preload = 'auto'; v.crossOrigin = 'anonymous'; });
+  let bgV1Rvfc = false, bgV2Rvfc = false;
+
+  function hexToRgb(hex) {
+    const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || '#0b0b0f');
+    return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : [11, 11, 15];
+  }
+  function rgbaStr(rgb, a) { return 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + a + ')'; }
+  function mixRgb(a, b, t) {
+    return [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t), Math.round(a[2] + (b[2] - a[2]) * t)];
+  }
+
+  // Pure time mapping for background video loops (identical in preview & export)
+  function getBgVideoState(t, bgDur, loopStyle, xfadeSec) {
+    const D = Math.max(0.05, bgDur || 1);
+    const maxT = Math.max(0, D - 0.001);
+    if (loopStyle === 'pingpong') {
+      const P = 2 * D;
+      const u = ((t % P) + P) % P;
+      const t1 = clamp(u <= D ? u : (2 * D - u), 0, maxT);
+      return { t1, t2: null, alpha2: 0, forward: u <= D };
+    }
+    if (loopStyle === 'crossfade') {
+      const N = clamp(xfadeSec || 0.8, 0.1, D * 0.45);
+      const P = Math.max(0.05, D - N);
+      const u = ((t % P) + P) % P;
+      const t1 = clamp(u + N, 0, maxT);
+      const fadeStart = P - N;
+      if (u >= fadeStart && N > 0.01) {
+        const frac = clamp((u - fadeStart) / N, 0, 1);
+        const alpha2 = frac * frac * (3 - 2 * frac);
+        const t2 = clamp(u - fadeStart, 0, maxT);
+        return { t1, t2, alpha2, forward: true };
+      }
+      return { t1, t2: null, alpha2: 0, forward: true };
+    }
+    const t1 = clamp(((t % D) + D) % D, 0, maxT);
+    return { t1, t2: null, alpha2: 0, forward: true };
+  }
+
+  function bdRR(c, x, y, w, h, r) {
+    r = Math.max(0, Math.min(r, w / 2, h / 2));
+    c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+  }
+
+  function bdMakePlaceholder(w, h, p, idx, tag) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+    const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, p[0]); g.addColorStop(1, p[1]);
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+    const minS = Math.min(w, h);
+    x.fillStyle = 'rgba(255,255,255,0.16)';
+    x.beginPath(); x.arc(w * 0.78, h * 0.24, minS * 0.26, 0, Math.PI * 2); x.fill();
+    x.fillStyle = 'rgba(255,255,255,0.10)';
+    x.beginPath(); x.arc(w * 0.18, h * 0.82, minS * 0.34, 0, Math.PI * 2); x.fill();
+    x.fillStyle = 'rgba(255,255,255,0.92)';
+    x.font = '700 ' + Math.round(minS * 0.36) + 'px Inter, system-ui, sans-serif';
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(String(idx + 1).padStart(2, '0'), w / 2, h * 0.48);
+    if (tag) {
+      x.fillStyle = 'rgba(255,255,255,0.72)';
+      x.font = '600 ' + Math.max(18, Math.round(minS * 0.065)) + 'px Inter, system-ui, sans-serif';
+      x.fillText(tag, w / 2, h * 0.78);
+    }
+    return { src: c, w, h };
+  }
+
+  function bdPlaceholders(ratio) {
+    if (BD_PH_CACHE[ratio]) return BD_PH_CACHE[ratio];
+    const pal = [
+      ['#6366f1', '#22d3ee'], ['#f43f5e', '#fb923c'], ['#10b981', '#84cc16'],
+      ['#8b5cf6', '#ec4899'], ['#0ea5e9', '#6366f1'], ['#f59e0b', '#ef4444']
+    ];
+    const dimsByRatio = {
+      '16:9': [800, 450], '4:5': [640, 800], '1:1': [720, 720], '9:16': [450, 800], '3:4': [600, 800]
+    };
+    const origMix = [
+      [800, 450, '16:9'], [640, 800, '4:5'], [720, 720, '1:1'],
+      [600, 800, '3:4'], [800, 450, '16:9'], [450, 800, '9:16']
+    ];
+    BD_PH_CACHE[ratio] = pal.map((p, i) => {
+      if (ratio === 'original') {
+        const [w, h, lbl] = origMix[i % origMix.length];
+        return bdMakePlaceholder(w, h, p, i, lbl);
+      }
+      const [w, h] = dimsByRatio[ratio] || [600, 800];
+      return bdMakePlaceholder(w, h, p, i, ratio);
+    });
+    return BD_PH_CACHE[ratio];
+  }
+
+  function bdCover(c, im, x, y, w, h) {
+    const a = im.w / im.h, b = w / h; let sx = 0, sy = 0, sw = im.w, sh = im.h;
+    if (a > b) { sw = im.h * b; sx = (im.w - sw) / 2; } else { sh = im.w / b; sy = (im.h - sh) / 2; }
+    c.drawImage(im.src, sx, sy, sw, sh, x, y, w, h);
+  }
+
+  function bdDrawVideoCover(c, v, x, y, w, h) {
+    const vw = v.videoWidth, vh = v.videoHeight;
+    if (!vw || !vh) return;
+    const a = vw / vh, b = w / h; let sx = 0, sy = 0, sw = vw, sh = vh;
+    if (a > b) { sw = vh * b; sx = (vw - sw) / 2; } else { sh = vw / b; sy = (vh - sh) / 2; }
+    c.drawImage(v, sx, sy, sw, sh, x, y, w, h);
+  }
+
+  function bdContain(c, im, x, y, w, h, bg, outerBlur, k) {
+    const a = im.w / im.h, b = w / h;
+    if (Math.abs(a - b) < 0.005) {
+      c.drawImage(im.src, 0, 0, im.w, im.h, x, y, w, h);
+      return;
+    }
+    c.fillStyle = bg;
+    c.fillRect(x, y, w, h);
+    c.save();
+    if ('filter' in c) c.filter = 'blur(' + (Math.max(18, outerBlur) * k) + 'px)';
+    const pad = 24 * k;
+    bdCover(c, im, x - pad, y - pad, w + pad * 2, h + pad * 2);
+    c.restore();
+    c.fillStyle = 'rgba(0,0,0,0.32)';
+    c.fillRect(x, y, w, h);
+    let dw = w, dh = h;
+    if (a > b) dh = w / a; else dw = h * a;
+    c.drawImage(im.src, 0, 0, im.w, im.h, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+  }
+
+  function bdCardHeight(im, cw, ratio) {
+    if (ratio === 'original') {
+      const ar = (im && im.w > 0 && im.h > 0) ? clamp(im.w / im.h, 0.25, 4) : 0.75;
+      return cw / ar;
+    }
+    return cw / (BD_RATIOS[ratio] || 0.75);
+  }
+
+  function bdDrawCard(ctx, im, x, y, w, h, rad, bw, o, k) {
+    if (bw > 0 || o.shadow > 0) {
+      ctx.save();
+      if (o.shadow > 0) {
+        ctx.shadowColor = 'rgba(0,0,0,' + (o.shadow / 100 * 0.7) + ')';
+        ctx.shadowBlur = 36 * k;
+        ctx.shadowOffsetY = 12 * k;
+      }
+      ctx.fillStyle = bw > 0 ? '#fff' : '#000';
+      bdRR(ctx, x - bw, y - bw, w + 2 * bw, h + 2 * bw, rad + bw * 0.6);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.save();
+    bdRR(ctx, x, y, w, h, rad);
+    ctx.clip();
+    if (o.fit === 'contain') bdContain(ctx, im, x, y, w, h, o.bg, o.blur, k);
+    else bdCover(ctx, im, x, y, w, h);
+    ctx.restore();
+  }
+
+  function bdCardRect(W, H) {
+    const s = BD.vsize / 100, w = W * s, h = H * s;
+    return { x: (W - w) / 2, y: (H - h) / 2, w: w, h: h, r: BD.radius * W / 1080 };
+  }
+
+  function drawLinearGrad(ctx, W, H, c1, c2, angleDeg) {
+    const rad = (angleDeg - 90) * Math.PI / 180;
+    const dx = Math.cos(rad), dy = Math.sin(rad);
+    const len = (Math.abs(W * dx) + Math.abs(H * dy)) / 2;
+    const g = ctx.createLinearGradient(W / 2 - dx * len, H / 2 - dy * len, W / 2 + dx * len, H / 2 + dy * len);
+    g.addColorStop(0, c1);
+    g.addColorStop(1, c2);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // Procedural animated backgrounds (seamlessly periodic over loopDur)
+  function drawAnimatedBg(ctx, W, H, t, loopDur) {
+    const o = BD, k = W / 1080;
+    const T = Math.max(0.5, loopDur || 10);
+    const cyc = Math.max(1, Math.round(o.bgAnimCycles || 1));
+    const u = ((t / T) * cyc) % 1;
+    const ph = u * Math.PI * 2;
+    const c1 = hexToRgb(o.bgAnimC1), c2 = hexToRgb(o.bgAnimC2);
+    const mid = mixRgb(c1, c2, 0.55);
+    const hi = mixRgb(c2, [255, 255, 255], 0.28);
+
+    if (o.bgAnim === 'gradient') {
+      const ang = (u * 360) % 360;
+      drawLinearGrad(ctx, W, H, o.bgAnimC1, o.bgAnimC2, ang);
+      const cx = W * (0.5 + 0.28 * Math.cos(ph));
+      const cy = H * (0.5 + 0.28 * Math.sin(ph));
+      const rg = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.hypot(W, H) * 0.65);
+      rg.addColorStop(0, rgbaStr(hi, 0.42));
+      rg.addColorStop(0.55, rgbaStr(mid, 0.16));
+      rg.addColorStop(1, rgbaStr(c1, 0));
+      ctx.fillStyle = rg;
+      ctx.fillRect(0, 0, W, H);
+      return;
+    }
+
+    if (o.bgAnim === 'dots') {
+      ctx.fillStyle = o.bgAnimC1;
+      ctx.fillRect(0, 0, W, H);
+      const step = 46 * k;
+      const offX = (u * step * 2) % step;
+      const offY = (u * step) % step;
+      const baseR = 4.2 * k;
+      const cols = Math.ceil(W / step) + 2;
+      const rows = Math.ceil(H / step) + 2;
+      for (let r = -1; r < rows; r++) {
+        for (let c = -1; c < cols; c++) {
+          const x = c * step + offX;
+          const y = r * step + offY;
+          const wave = 0.5 + 0.5 * Math.sin(ph + (x / W + y / H) * Math.PI * 2);
+          const rad = baseR * (0.65 + 0.75 * wave);
+          ctx.fillStyle = rgbaStr(mixRgb(c2, hi, wave * 0.5), 0.25 + 0.55 * wave);
+          ctx.beginPath();
+          ctx.arc(x, y, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      return;
+    }
+
+    // Default: 'blobs' (soft floating ambient blobs)
+    ctx.fillStyle = o.bgAnimC1;
+    ctx.fillRect(0, 0, W, H);
+    const minD = Math.min(W, H);
+    const blobs = [
+      { bx: 0.25, by: 0.25, rx: 0.22, ry: 0.16, r: 0.62, s: 1, p: 0.0, col: c2, a: 0.62 },
+      { bx: 0.78, by: 0.30, rx: 0.18, ry: 0.24, r: 0.56, s: -1, p: 1.7, col: hi, a: 0.45 },
+      { bx: 0.55, by: 0.76, rx: 0.25, ry: 0.18, r: 0.68, s: 1, p: 3.1, col: c2, a: 0.58 },
+      { bx: 0.22, by: 0.72, rx: 0.16, ry: 0.22, r: 0.50, s: -1, p: 4.6, col: mid, a: 0.52 },
+      { bx: 0.50, by: 0.48, rx: 0.20, ry: 0.20, r: 0.46, s: 2, p: 0.9, col: hi, a: 0.30 }
+    ];
+    for (const b of blobs) {
+      const a = ph * b.s + b.p;
+      const cx = W * (b.bx + b.rx * Math.cos(a));
+      const cy = H * (b.by + b.ry * Math.sin(a));
+      const rr = minD * b.r * (0.92 + 0.08 * Math.sin(ph + b.p));
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rr);
+      g.addColorStop(0, rgbaStr(b.col, b.a));
+      g.addColorStop(0.55, rgbaStr(b.col, b.a * 0.35));
+      g.addColorStop(1, rgbaStr(b.col, 0));
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  // Draws ONLY the background layer (with Background blur & Background dim)
+  function drawBackgroundLayer(ctx, W, H, t, loopDur, bgVidSrc) {
+    const o = BD, k = W / 1080;
+    const blurPx = o.bgBlur > 0 ? (o.bgBlur * 0.45 * k) : 0;
+    const pad = blurPx > 0 ? Math.ceil(blurPx * 2.2) : 0;
+
+    ctx.save();
+    ctx.fillStyle = o.bgType === 'animated' ? o.bgAnimC1 : o.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    if (blurPx > 0 && 'filter' in ctx) ctx.filter = 'blur(' + blurPx + 'px)';
+
+    if (o.bgType === 'color') {
+      if (o.bgColMode === 'gradient') drawLinearGrad(ctx, W, H, o.bg, o.bg2, o.bgAngle);
+      else { ctx.fillStyle = o.bg; ctx.fillRect(0, 0, W, H); }
+    } else if (o.bgType === 'image') {
+      if (bgImg) {
+        const T = Math.max(0.5, loopDur || 10);
+        const z = (o.bgZoom / 100) * 0.5 * (1 - Math.cos(2 * Math.PI * (t / T)));
+        const scale = 1 + z;
+        ctx.save();
+        ctx.translate(W / 2, H / 2);
+        ctx.scale(scale, scale);
+        ctx.translate(-W / 2, -H / 2);
+        if (o.bgImgFit === 'contain') {
+          const a = bgImg.w / bgImg.h, b = W / H;
+          let dw = W, dh = H;
+          if (a > b) dh = W / a; else dw = H * a;
+          ctx.drawImage(bgImg.src, 0, 0, bgImg.w, bgImg.h, (W - dw) / 2, (H - dh) / 2, dw, dh);
+        } else {
+          bdCover(ctx, bgImg, -pad, -pad, W + pad * 2, H + pad * 2);
+        }
+        ctx.restore();
+      }
+    } else if (o.bgType === 'video') {
+      if (bgVidSrc && bgVidSrc.v1 && bgVidSrc.v1.videoWidth) {
+        bdDrawVideoCover(ctx, bgVidSrc.v1, -pad, -pad, W + pad * 2, H + pad * 2);
+        if (bgVidSrc.v2 && bgVidSrc.alpha2 > 0.001 && bgVidSrc.v2.videoWidth) {
+          ctx.save();
+          ctx.globalAlpha = clamp(bgVidSrc.alpha2, 0, 1);
+          bdDrawVideoCover(ctx, bgVidSrc.v2, -pad, -pad, W + pad * 2, H + pad * 2);
+          ctx.restore();
+        }
+      }
+    } else if (o.bgType === 'animated') {
+      drawAnimatedBg(ctx, W, H, t, loopDur);
+    }
+
+    ctx.restore();
+
+    if (o.bgDim > 0) {
+      ctx.fillStyle = 'rgba(0,0,0,' + (o.bgDim / 100) + ')';
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  // Pure function of time t (seconds) so preview and export always match identically.
+  function drawBackdrop(ctx, W, H, t, bgVidSrc, loopDur) {
+    const o = BD, k = W / 1080;
+    const list = o.imgs.length ? o.imgs : bdPlaceholders(o.ratio);
+    const N = list.length;
+
+    // 1) Background layer (Color / Image / Video / Animated + Background blur & dim)
+    drawBackgroundLayer(ctx, W, H, t, loopDur || dur, bgVidSrc);
+
+    // 2) Scrolling photo cards
+    ctx.save();
+    const cw = W * o.size / 100;
+    const gap = o.gap * k;
+    const speed = o.speed * 5 * k;
+    const rad = o.radius * k;
+    const bw = o.border * k;
+    const isSingle = o.layout === 'single';
+    const isHoriz = o.mode === 'right' || o.mode === 'left';
+    const baseAngle = o.mode === 'diagonal' ? 25 : 0;
+    const rot = (baseAngle + o.tilt) * Math.PI / 180;
+    const cosR = Math.abs(Math.cos(rot)), sinR = Math.abs(Math.sin(rot));
+    const halfX = (W / 2) * cosR + (H / 2) * sinR;
+    const halfY = (W / 2) * sinR + (H / 2) * cosR;
+    const margin = bw + (o.shadow > 0 ? 48 * k : 0) + (o.blur * 2 * k) + 4;
+
+    if (o.blur > 0 && 'filter' in ctx) ctx.filter = 'blur(' + (o.blur * k) + 'px)';
+    ctx.translate(W / 2, H / 2);
+    if (rot !== 0) ctx.rotate(rot);
+
+    if (isHoriz) {
+      let maxH = 0;
+      for (let j = 0; j < N; j++) {
+        const ch = bdCardHeight(list[j], cw, o.ratio);
+        if (ch > maxH) maxH = ch;
+      }
+      const rowPitch = maxH + gap;
+      const rows = isSingle ? 1 : (Math.ceil((2 * halfY + maxH) / rowPitch) + 1);
+      const pitchX = cw + gap;
+      const baseLoop = N * pitchX;
+      const dir = o.mode === 'left' ? 1 : -1;
+
+      for (let r = 0; r < rows; r++) {
+        const rowCenterY = (r - (rows - 1) / 2) * rowPitch;
+        if (rowCenterY + maxH / 2 + margin < -halfY || rowCenterY - maxH / 2 - margin > halfY) continue;
+        const phase = isSingle ? 0 : (r * pitchX * 0.37);
+        const rawScroll = t * speed * dir + phase;
+        const scrollMod = ((rawScroll % baseLoop) + baseLoop) % baseLoop;
+        const cMin = Math.floor((-halfX - margin - cw + scrollMod) / baseLoop) - 1;
+        const cMax = Math.ceil((halfX + margin + scrollMod) / baseLoop);
+
+        for (let c = cMin; c <= cMax; c++) {
+          for (let j = 0; j < N; j++) {
+            const x = c * baseLoop + j * pitchX - scrollMod;
+            if (x + cw + margin < -halfX || x - margin > halfX) continue;
+            const im = list[(j + r * 3) % N];
+            const ch = bdCardHeight(im, cw, o.ratio);
+            const y = rowCenterY - ch / 2;
+            bdDrawCard(ctx, im, x, y, cw, ch, rad, bw, o, k);
+          }
+        }
+      }
+    } else {
+      const lanePitch = cw + gap;
+      const lanes = isSingle ? 1 : (Math.ceil((2 * halfX + cw) / lanePitch) + 1);
+
+      for (let l = 0; l < lanes; l++) {
+        const lx = (l - (lanes - 1) / 2) * lanePitch - cw / 2;
+        if (lx + cw + margin < -halfX || lx - margin > halfX) continue;
+        const dir = o.mode === 'fall' ? -1 : (o.mode === 'wall' && !isSingle && (l & 1) ? -1 : 1);
+
+        const heights = new Array(N), offsets = new Array(N);
+        let baseLoop = 0, maxH = 0;
+        for (let j = 0; j < N; j++) {
+          const im = list[(j + l * 3) % N];
+          const ch = bdCardHeight(im, cw, o.ratio);
+          heights[j] = ch;
+          offsets[j] = baseLoop;
+          baseLoop += ch + gap;
+          if (ch > maxH) maxH = ch;
+        }
+        const phase = isSingle ? 0 : (l * (baseLoop / N) * 0.37);
+        const rawScroll = t * speed * dir + phase;
+        const scrollMod = ((rawScroll % baseLoop) + baseLoop) % baseLoop;
+        const cMin = Math.floor((-halfY - margin - maxH + scrollMod) / baseLoop) - 1;
+        const cMax = Math.ceil((halfY + margin + scrollMod) / baseLoop);
+
+        for (let c = cMin; c <= cMax; c++) {
+          for (let j = 0; j < N; j++) {
+            const y = c * baseLoop + offsets[j] - scrollMod;
+            const ch = heights[j];
+            if (y + ch + margin < -halfY || y - margin > halfY) continue;
+            const im = list[(j + l * 3) % N];
+            bdDrawCard(ctx, im, lx, y, cw, ch, rad, bw, o, k);
+          }
+        }
+      }
+    }
+
+    ctx.restore();
+
+    // 3) Overall Dim overlay
+    if (o.dim > 0) { ctx.fillStyle = 'rgba(0,0,0,' + (o.dim / 100) + ')'; ctx.fillRect(0, 0, W, H); }
+
+    // 4) Foreground video card border/shadow
+    const c = bdCardRect(W, H), vb = o.border * k;
+    if (o.card && (vb > 0 || o.shadow > 0)) {
+      ctx.save();
+      if (o.shadow > 0) { ctx.shadowColor = 'rgba(0,0,0,' + (o.shadow / 100 * 0.8) + ')'; ctx.shadowBlur = 50 * k; ctx.shadowOffsetY = 16 * k; }
+      ctx.fillStyle = vb > 0 ? '#fff' : '#000'; bdRR(ctx, c.x - vb, c.y - vb, c.w + 2 * vb, c.h + 2 * vb, c.r + vb * 0.6); ctx.fill(); ctx.restore();
+    }
+  }
+
+  // Export & preview composite: backdrop + rounded foreground video card
+  function drawExportBase(ctx, vid, sx, sy, sw, sh, w, h, t, bgVidSrc, loopDur) {
+    if (!BD.enabled) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h); ctx.drawImage(vid, sx, sy, sw, sh, 0, 0, w, h); return; }
+    drawBackdrop(ctx, w, h, t, bgVidSrc, loopDur);
+    const c = bdCardRect(w, h); ctx.save(); bdRR(ctx, c.x, c.y, c.w, c.h, c.r); ctx.clip();
+    ctx.drawImage(vid, sx, sy, sw, sh, c.x, c.y, c.w, c.h); ctx.restore();
+  }
+
+const $ = id => document.getElementById(id);
+const STORAGE_KEY = 'photoscroll_studio_settings_v3';
+const PLAY = '<svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+const PAUSE = '<svg class="ico" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
+const XI = '<svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+const ASP = { '9:16': [1080, 1920], '1:1': [1080, 1080], '16:9': [1920, 1080] };
+const PRESETS = {
+  yt: { label: 'YouTube thumbnails reel', asp: '9:16', layout: 'single', ratio: '16:9', fit: 'cover', mode: 'rise', speed: 30, size: 90, gap: 48, tilt: 0, radius: 22, border: 4, shadow: 40, dim: 10, blur: 0 },
+  ig: { label: 'Instagram grid', asp: '9:16', layout: 'multiple', ratio: '4:5', fit: 'cover', mode: 'rise', speed: 24, size: 32, gap: 18, tilt: 0, radius: 16, border: 3, shadow: 30, dim: 15, blur: 0 },
+  wall: { label: 'Photo wall', asp: '9:16', layout: 'multiple', ratio: '3:4', fit: 'cover', mode: 'wall', speed: 28, size: 34, gap: 22, tilt: 0, radius: 24, border: 6, shadow: 45, dim: 20, blur: 0 }
+};
+
+let asp = '9:16', dur = 10, clock = 0, last = performance.now(), playing = true, hasVid = false, vFile = null, vUrl = '', cancelled = false;
+const vEl = document.createElement('video'); vEl.playsInline = true; vEl.loop = true; vEl.preload = 'auto';
+let tt;
+function toast(m, persist = false) {
+  const e = $('toast'); e.textContent = m; e.style.display = 'block';
+  clearTimeout(tt);
+  if (!persist) tt = setTimeout(() => e.style.display = 'none', 3200);
+}
+
+const CT = [
+  ['speed', 'Speed', 1, 100],
+  ['size', 'Card size', 15, 100],
+  ['gap', 'Gap', 0, 100],
+  ['tilt', 'Tilt', -30, 30],
+  ['radius', 'Corner radius', 0, 60],
+  ['border', 'Border', 0, 16],
+  ['shadow', 'Shadow', 0, 100],
+  ['vsize', 'Video size', 40, 100],
+  ['blur', 'Blur', 0, 20],
+  ['dim', 'Dim', 0, 80]
+];
+$('sl').innerHTML = CT.map(c => '<div class="fld"><label>' + c[1] + ' <b id="v_' + c[0] + '">' + BD[c[0]] + '</b></label><input type="range" id="s_' + c[0] + '" min="' + c[2] + '" max="' + c[3] + '" value="' + BD[c[0]] + '"></div>').join('');
+
+function isHex(s) { return typeof s === 'string' && /^#[0-9a-f]{6}$/i.test(s); }
+
+function saveSettings() {
+  try {
+    const data = {
+      asp, dur, fps: $('fps').value,
+      layout: BD.layout, ratio: BD.ratio, fit: BD.fit, mode: BD.mode,
+      speed: BD.speed, size: BD.size, gap: BD.gap, tilt: BD.tilt,
+      radius: BD.radius, border: BD.border, shadow: BD.shadow,
+      vsize: BD.vsize, blur: BD.blur, dim: BD.dim,
+      bgType: BD.bgType, bgColMode: BD.bgColMode, bg: BD.bg, bg2: BD.bg2, bgAngle: BD.bgAngle,
+      bgImgFit: BD.bgImgFit, bgZoom: BD.bgZoom,
+      bgLoop: BD.bgLoop, bgXfade: BD.bgXfade,
+      bgAnim: BD.bgAnim, bgAnimC1: BD.bgAnimC1, bgAnimC2: BD.bgAnimC2, bgAnimCycles: BD.bgAnimCycles,
+      bgBlur: BD.bgBlur, bgDim: BD.bgDim
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch {}
+}
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (!d || typeof d !== 'object') return;
+    if (d.asp && ASP[d.asp]) asp = d.asp;
+    if (typeof d.dur === 'number') dur = clamp(d.dur, 2, 120);
+    if (d.fps === '30' || d.fps === '60') $('fps').value = d.fps;
+    if (d.layout === 'single' || d.layout === 'multiple') BD.layout = d.layout;
+    if (d.ratio === 'original' || BD_RATIOS[d.ratio]) BD.ratio = d.ratio;
+    if (d.fit === 'cover' || d.fit === 'contain') BD.fit = d.fit;
+    if (['rise', 'fall', 'right', 'left', 'diagonal', 'wall'].includes(d.mode)) BD.mode = d.mode;
+    if (['color', 'image', 'video', 'animated'].includes(d.bgType)) BD.bgType = d.bgType;
+    if (d.bgColMode === 'solid' || d.bgColMode === 'gradient') BD.bgColMode = d.bgColMode;
+    if (isHex(d.bg)) BD.bg = d.bg;
+    if (isHex(d.bg2)) BD.bg2 = d.bg2;
+    if (typeof d.bgAngle === 'number') BD.bgAngle = clamp(d.bgAngle, 0, 360);
+    if (d.bgImgFit === 'cover' || d.bgImgFit === 'contain') BD.bgImgFit = d.bgImgFit;
+    if (typeof d.bgZoom === 'number') BD.bgZoom = clamp(d.bgZoom, 0, 40);
+    if (['normal', 'crossfade', 'pingpong'].includes(d.bgLoop)) BD.bgLoop = d.bgLoop;
+    if (typeof d.bgXfade === 'number') BD.bgXfade = clamp(d.bgXfade, 0.3, 2.0);
+    if (['blobs', 'gradient', 'dots'].includes(d.bgAnim)) BD.bgAnim = d.bgAnim;
+    if (isHex(d.bgAnimC1)) BD.bgAnimC1 = d.bgAnimC1;
+    if (isHex(d.bgAnimC2)) BD.bgAnimC2 = d.bgAnimC2;
+    if (typeof d.bgAnimCycles === 'number') BD.bgAnimCycles = clamp(Math.round(d.bgAnimCycles), 1, 4);
+    if (typeof d.bgBlur === 'number') BD.bgBlur = clamp(d.bgBlur, 0, 100);
+    if (typeof d.bgDim === 'number') BD.bgDim = clamp(d.bgDim, 0, 100);
+    CT.forEach(([k, , min, max]) => {
+      if (typeof d[k] === 'number' && !Number.isNaN(d[k])) BD[k] = clamp(d[k], min, max);
+    });
+  } catch {}
+}
+
+function syncUI() {
+  document.querySelectorAll('#asp button').forEach(b => b.classList.toggle('on', b.dataset.a === asp));
+  document.querySelectorAll('#lay button').forEach(b => b.classList.toggle('on', b.dataset.l === BD.layout));
+  document.querySelectorAll('#fit button').forEach(b => b.classList.toggle('on', b.dataset.f === BD.fit));
+  document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.m === BD.mode));
+  document.querySelectorAll('#bgType button').forEach(b => b.classList.toggle('on', b.dataset.t === BD.bgType));
+  document.querySelectorAll('#bgColMode button').forEach(b => b.classList.toggle('on', b.dataset.cm === BD.bgColMode));
+  document.querySelectorAll('#bgImgFit button').forEach(b => b.classList.toggle('on', b.dataset.bf === BD.bgImgFit));
+
+  ['color', 'image', 'video', 'animated'].forEach(t => { $('bgSec_' + t).hidden = BD.bgType !== t; });
+  const isGrad = BD.bgColMode === 'gradient';
+  $('bgc2Wrap').style.display = isGrad ? 'flex' : 'none';
+  $('bgAngWrap').style.display = isGrad ? 'block' : 'none';
+  $('bgXfadeWrap').style.display = BD.bgLoop === 'crossfade' ? 'block' : 'none';
+
+  $('ratio').value = BD.ratio;
+  $('bgc').value = BD.bg;
+  $('bgc2').value = BD.bg2;
+  $('s_bgAngle').value = BD.bgAngle; $('v_bgAngle').textContent = BD.bgAngle + '°';
+  $('s_bgZoom').value = BD.bgZoom; $('v_bgZoom').textContent = BD.bgZoom + '%';
+  $('bgLoop').value = BD.bgLoop;
+  $('s_bgXfade').value = BD.bgXfade; $('v_bgXfade').textContent = BD.bgXfade.toFixed(1) + 's';
+  $('bgAnim').value = BD.bgAnim;
+  $('bgAnimC1').value = BD.bgAnimC1;
+  $('bgAnimC2').value = BD.bgAnimC2;
+  $('s_bgAnimCycles').value = BD.bgAnimCycles; $('v_bgAnimCycles').textContent = BD.bgAnimCycles + 'x';
+  $('s_bgBlur').value = BD.bgBlur; $('v_bgBlur').textContent = BD.bgBlur;
+  $('s_bgDim').value = BD.bgDim; $('v_bgDim').textContent = BD.bgDim;
+  $('dur').value = dur;
+
+  $('bBgImgX').disabled = !bgImg;
+  $('bgImgPrev').hidden = !bgImg;
+  $('bBgVidX').disabled = !bgVid.has;
+  $('bgVidPrev').hidden = !bgVid.has;
+
+  CT.forEach(([k]) => {
+    $('s_' + k).value = BD[k];
+    $('v_' + k).textContent = BD[k];
+  });
+  document.querySelectorAll('#presets button').forEach(b => {
+    const p = PRESETS[b.dataset.p];
+    const match = p && p.layout === BD.layout && p.ratio === BD.ratio && p.mode === BD.mode && p.asp === asp;
+    b.classList.toggle('on', !!match);
+  });
+  layout();
+}
+
+function applyPreset(key) {
+  const p = PRESETS[key];
+  if (!p) return;
+  asp = p.asp;
+  BD.layout = p.layout; BD.ratio = p.ratio; BD.fit = p.fit; BD.mode = p.mode;
+  BD.speed = p.speed; BD.size = p.size; BD.gap = p.gap; BD.tilt = p.tilt;
+  BD.radius = p.radius; BD.border = p.border; BD.shadow = p.shadow; BD.dim = p.dim; BD.blur = p.blur;
+  syncUI();
+  saveSettings();
+  toast('Preset applied: ' + p.label);
+}
+
+// Background video preview sync (uses requestVideoFrameCallback when available)
+function watchBgRvfc(v, flagSetter) {
+  if (!('requestVideoFrameCallback' in v)) return;
+  const cb = () => {
+    flagSetter(true);
+    if (bgVid.has && BD.bgType === 'video') v.requestVideoFrameCallback(cb);
+  };
+  v.requestVideoFrameCallback(cb);
+}
+
+function syncPreviewBgVideo(t) {
+  if (BD.bgType !== 'video' || !bgVid.has || !bgVid.dur) {
+    if (!bgV1.paused) bgV1.pause();
+    if (!bgV2.paused) bgV2.pause();
+    return null;
+  }
+  const st = getBgVideoState(t, bgVid.dur, BD.bgLoop, BD.bgXfade);
+  if (playing) {
+    if (st.forward) {
+      if (bgV1.paused) bgV1.play().catch(() => {});
+      if (!bgV1.seeking && Math.abs(bgV1.currentTime - st.t1) > 0.24) {
+        try { bgV1.currentTime = st.t1; } catch {}
+      }
+    } else {
+      if (!bgV1.paused) bgV1.pause();
+      if (!bgV1.seeking && Math.abs(bgV1.currentTime - st.t1) > 0.032) {
+        try { bgV1.currentTime = st.t1; } catch {}
+      }
+    }
+    if (st.t2 !== null && st.alpha2 > 0) {
+      if (bgV2.paused) bgV2.play().catch(() => {});
+      if (!bgV2.seeking && Math.abs(bgV2.currentTime - st.t2) > 0.24) {
+        try { bgV2.currentTime = st.t2; } catch {}
+      }
+    } else {
+      if (!bgV2.paused) bgV2.pause();
+      if (!bgV2.seeking && bgV2.currentTime > 0.05) {
+        try { bgV2.currentTime = 0; } catch {}
+      }
+    }
+  } else {
+    if (!bgV1.paused) bgV1.pause();
+    if (!bgV2.paused) bgV2.pause();
+    if (!bgV1.seeking && Math.abs(bgV1.currentTime - st.t1) > 0.03) {
+      try { bgV1.currentTime = st.t1; } catch {}
+    }
+    if (st.t2 !== null && !bgV2.seeking && Math.abs(bgV2.currentTime - st.t2) > 0.03) {
+      try { bgV2.currentTime = st.t2; } catch {}
+    }
+  }
+  return { v1: bgV1, v2: st.t2 !== null ? bgV2 : null, alpha2: st.alpha2 };
+}
+
+function crop(v, W, H) { const vw = v.videoWidth, vh = v.videoHeight, a = vw / vh, b = W / H; let sx = 0, sy = 0, sw = vw, sh = vh; if (a > b) { sw = vh * b; sx = (vw - sw) / 2; } else { sh = vw / b; sy = (vh - sh) / 2; } return [sx, sy, sw, sh]; }
+function layout() {
+  const [a, b] = asp.split(':').map(Number), f = $('frame');
+  const maxVh = window.innerWidth <= 900 ? 54 : 74;
+  f.style.aspectRatio = a + '/' + b;
+  f.style.width = 'min(100%, ' + (maxVh * a / b) + 'vh)';
+}
+function render(t, total) {
+  const f = $('frame'), W = f.clientWidth, H = f.clientHeight, d = Math.min(devicePixelRatio || 1, 2), cv = $('cv'), cx = cv.getContext('2d');
+  if (!W || !H) return;
+  if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
+  cx.setTransform(d, 0, 0, d, 0, 0);
+  const bgSrc = syncPreviewBgVideo(t);
+  if (hasVid && vEl.videoWidth) drawExportBase(cx, vEl, ...crop(vEl, W, H), W, H, t, bgSrc, total);
+  else drawBackdrop(cx, W, H, t, bgSrc, total);
+}
+function tick(ts) {
+  const dt = (ts - last) / 1000; last = ts;
+  if (playing && !hasVid) clock = (clock + dt) % dur;
+  const t = hasVid ? vEl.currentTime : clock, total = hasVid ? (vEl.duration || dur) : dur;
+  render(t, total); $('seek').value = Math.round(t / total * 1000); $('tm').textContent = t.toFixed(1) + ' / ' + total.toFixed(1) + 's';
+  requestAnimationFrame(tick);
+}
+function setPlay(p) {
+  playing = p;
+  $('bPlay').innerHTML = p ? PAUSE : PLAY;
+  if (hasVid) { p ? vEl.play().catch(() => {}) : vEl.pause(); }
+  if (!p) { bgV1.pause(); bgV2.pause(); }
+}
+
+// Background Image upload / remove
+function clearBgImg() {
+  if (bgImg && bgImg.url) URL.revokeObjectURL(bgImg.url);
+  bgImg = null;
+  $('bgImgThumb').removeAttribute('src');
+  syncUI();
+}
+$('bBgImg').onclick = () => $('fBgImg').click();
+$('bBgImgX').onclick = () => { clearBgImg(); toast('Background image removed'); };
+$('fBgImg').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const b = await createImageBitmap(f);
+    const s = Math.min(1, 1920 / Math.max(b.width, b.height));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(b.width * s));
+    c.height = Math.max(1, Math.round(b.height * s));
+    c.getContext('2d').drawImage(b, 0, 0, c.width, c.height);
+    const origW = b.width, origH = b.height;
+    if (b.close) b.close();
+    clearBgImg();
+    const url = URL.createObjectURL(f);
+    bgImg = { src: c, w: c.width, h: c.height, url, name: f.name };
+    $('bgImgThumb').src = url;
+    $('bgImgName').textContent = f.name;
+    $('bgImgInfo').textContent = origW + ' × ' + origH;
+    BD.bgType = 'image';
+    syncUI(); saveSettings();
+  } catch {
+    toast('Could not read background image');
+  }
+};
+
+// Background Video upload / remove
+function clearBgVid() {
+  bgV1.pause(); bgV2.pause();
+  bgV1.removeAttribute('src'); bgV2.removeAttribute('src');
+  bgV1.load(); bgV2.load();
+  if (bgVid.url) URL.revokeObjectURL(bgVid.url);
+  bgVid = { has: false, url: '', name: '', dur: 0, w: 0, h: 0, thumbUrl: '' };
+  $('bgVidThumb').removeAttribute('src');
+  syncUI();
+}
+$('bBgVid').onclick = () => $('fBgVid').click();
+$('bBgVidX').onclick = () => { clearBgVid(); toast('Background video removed'); };
+$('fBgVid').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  const nextUrl = URL.createObjectURL(f);
+  const probe = document.createElement('video');
+  probe.muted = true; probe.playsInline = true; probe.preload = 'auto';
+  try {
+    probe.src = nextUrl;
+    await new Promise((res, rej) => {
+      probe.onloadeddata = res;
+      probe.onerror = () => rej(new Error('decode'));
+    });
+    if (!probe.videoWidth || !probe.duration || !Number.isFinite(probe.duration)) throw new Error('invalid');
+    const tc = document.createElement('canvas'); tc.width = 160; tc.height = 160;
+    bdDrawVideoCover(tc.getContext('2d'), probe, 0, 0, 160, 160);
+    const thumbUrl = tc.toDataURL('image/jpeg', 0.8);
+
+    clearBgVid();
+    bgVid = { has: true, url: nextUrl, name: f.name, dur: probe.duration, w: probe.videoWidth, h: probe.videoHeight, thumbUrl };
+    bgV1.src = nextUrl; bgV2.src = nextUrl;
+    bgV1.load(); bgV2.load();
+    watchBgRvfc(bgV1, v => { bgV1Rvfc = v; });
+    watchBgRvfc(bgV2, v => { bgV2Rvfc = v; });
+    $('bgVidThumb').src = thumbUrl;
+    $('bgVidName').textContent = f.name;
+    $('bgVidInfo').textContent = bgVid.w + ' × ' + bgVid.h + ' · ' + bgVid.dur.toFixed(1) + 's';
+    BD.bgType = 'video';
+    syncUI(); saveSettings();
+  } catch {
+    URL.revokeObjectURL(nextUrl);
+    toast('Could not read background video');
+  } finally {
+    probe.removeAttribute('src');
+  }
+};
+
+// Event wiring
+$('bPlay').onclick = () => setPlay(!playing);
+$('seek').oninput = e => { const total = hasVid ? vEl.duration : dur, t = e.target.value / 1000 * total; if (hasVid) vEl.currentTime = t; else clock = t; };
+$('asp').onclick = e => { const b = e.target.closest('button'); if (!b) return; asp = b.dataset.a; syncUI(); saveSettings(); };
+$('presets').onclick = e => { const b = e.target.closest('button'); if (!b) return; applyPreset(b.dataset.p); };
+$('lay').onclick = e => {
+  const b = e.target.closest('button'); if (!b || b.dataset.l === BD.layout) return;
+  BD.layout = b.dataset.l;
+  if (BD.layout === 'single') { BD.size = 90; BD.gap = 48; }
+  else { if (BD.size > 60) BD.size = 36; if (BD.gap > 40) BD.gap = 24; }
+  syncUI(); saveSettings();
+};
+$('ratio').onchange = e => { BD.ratio = e.target.value; syncUI(); saveSettings(); };
+$('fit').onclick = e => { const b = e.target.closest('button'); if (!b) return; BD.fit = b.dataset.f; syncUI(); saveSettings(); };
+$('modes').onclick = e => { const b = e.target.closest('button'); if (!b) return; BD.mode = b.dataset.m; syncUI(); saveSettings(); };
+CT.forEach(c => $('s_' + c[0]).oninput = e => { BD[c[0]] = +e.target.value; $('v_' + c[0]).textContent = e.target.value; saveSettings(); });
+
+$('bgType').onclick = e => { const b = e.target.closest('button'); if (!b) return; BD.bgType = b.dataset.t; syncUI(); saveSettings(); };
+$('bgColMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; BD.bgColMode = b.dataset.cm; syncUI(); saveSettings(); };
+$('bgc').oninput = e => { BD.bg = e.target.value; saveSettings(); };
+$('bgc2').oninput = e => { BD.bg2 = e.target.value; saveSettings(); };
+$('s_bgAngle').oninput = e => { BD.bgAngle = +e.target.value; $('v_bgAngle').textContent = BD.bgAngle + '°'; saveSettings(); };
+$('bgImgFit').onclick = e => { const b = e.target.closest('button'); if (!b) return; BD.bgImgFit = b.dataset.bf; syncUI(); saveSettings(); };
+$('s_bgZoom').oninput = e => { BD.bgZoom = +e.target.value; $('v_bgZoom').textContent = BD.bgZoom + '%'; saveSettings(); };
+$('bgLoop').onchange = e => { BD.bgLoop = e.target.value; syncUI(); saveSettings(); };
+$('s_bgXfade').oninput = e => { BD.bgXfade = +e.target.value; $('v_bgXfade').textContent = BD.bgXfade.toFixed(1) + 's'; saveSettings(); };
+$('bgAnim').onchange = e => { BD.bgAnim = e.target.value; saveSettings(); };
+$('bgAnimC1').oninput = e => { BD.bgAnimC1 = e.target.value; saveSettings(); };
+$('bgAnimC2').oninput = e => { BD.bgAnimC2 = e.target.value; saveSettings(); };
+$('s_bgAnimCycles').oninput = e => { BD.bgAnimCycles = +e.target.value; $('v_bgAnimCycles').textContent = BD.bgAnimCycles + 'x'; saveSettings(); };
+$('s_bgBlur').oninput = e => { BD.bgBlur = +e.target.value; $('v_bgBlur').textContent = BD.bgBlur; saveSettings(); };
+$('s_bgDim').oninput = e => { BD.bgDim = +e.target.value; $('v_bgDim').textContent = BD.bgDim; saveSettings(); };
+
+$('fps').onchange = () => saveSettings();
+$('dur').onchange = e => { dur = clamp(+e.target.value || 10, 2, 120); e.target.value = dur; saveSettings(); };
+
+/* ===== MULTI-PHOTO LIST, BATCH DECODING & DRAG-TO-REORDER ===== */
+const inFlightPhotoKeys = new Set();
+let dragThumbIdx = -1;
+
+function photoFileKey(f) {
+  return (f.name || '') + '\0' + (f.size || 0) + '\0' + (f.lastModified || 0);
+}
+
+function isImageFile(f) {
+  if (!f) return false;
+  if (f.type && f.type.startsWith('image/')) return true;
+  return /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(f.name || '');
+}
+
+function thumbs() {
+  const box = $('thumbs');
+  box.innerHTML = '';
+  const n = BD.imgs.length;
+  const label = n ? (n + ' photo' + (n > 1 ? 's' : '') + ' added') : 'Sample cards are shown until you add photos';
+  $('cnt').textContent = n ? 'Drop more photos or click to append' : label;
+  $('phBar').hidden = n === 0;
+  $('phCnt').textContent = n + ' photo' + (n === 1 ? '' : 's') + ' added';
+  $('bPhShuf').disabled = n < 2;
+  $('bPhClr').disabled = n === 0;
+
+  BD.imgs.forEach((im, i) => {
+    const d = document.createElement('div');
+    d.className = 'th';
+    d.draggable = true;
+    d.title = im.name ? (im.name + ' (drag to reorder)') : 'Drag to reorder';
+    d.innerHTML = '<img alt="">';
+    d.firstChild.src = im.url;
+
+    d.addEventListener('dragstart', e => {
+      dragThumbIdx = i;
+      d.classList.add('dragging');
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', String(i));
+      }
+    });
+    d.addEventListener('dragover', e => {
+      if (dragThumbIdx < 0 || dragThumbIdx === i) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+      d.classList.add('drag-over');
+    });
+    d.addEventListener('dragleave', () => d.classList.remove('drag-over'));
+    d.addEventListener('drop', e => {
+      if (dragThumbIdx < 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      d.classList.remove('drag-over');
+      if (dragThumbIdx !== i && dragThumbIdx < BD.imgs.length) {
+        const [moved] = BD.imgs.splice(dragThumbIdx, 1);
+        BD.imgs.splice(i, 0, moved);
+        dragThumbIdx = -1;
+        thumbs();
+      }
+    });
+    d.addEventListener('dragend', () => {
+      dragThumbIdx = -1;
+      d.classList.remove('dragging');
+      box.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+    });
+
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Remove photo');
+    b.innerHTML = XI;
+    b.onclick = ev => {
+      ev.stopPropagation();
+      if (im.url) URL.revokeObjectURL(im.url);
+      BD.imgs.splice(i, 1);
+      thumbs();
+    };
+    d.appendChild(b);
+    box.appendChild(d);
+  });
+}
+
+$('bPhClr').onclick = () => {
+  if (!BD.imgs.length) return;
+  BD.imgs.forEach(im => { if (im.url) URL.revokeObjectURL(im.url); });
+  BD.imgs.length = 0;
+  thumbs();
+  toast('All photos cleared');
+};
+
+$('bPhShuf').onclick = () => {
+  if (BD.imgs.length < 2) return;
+  for (let i = BD.imgs.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [BD.imgs[i], BD.imgs[j]] = [BD.imgs[j], BD.imgs[i]];
+  }
+  thumbs();
+  toast('Photos shuffled');
+};
+
+async function decodePhotoFile(f, key) {
+  let bmp = null;
+  try {
+    bmp = await createImageBitmap(f);
+    const s = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(bmp.width * s));
+    c.height = Math.max(1, Math.round(bmp.height * s));
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    return { src: c, w: c.width, h: c.height, url: URL.createObjectURL(f), key, name: f.name || '' };
+  } finally {
+    if (bmp && bmp.close) bmp.close();
+  }
+}
+
+async function addPhotos(fileList) {
+  const raw = Array.from(fileList || []);
+  const imageFiles = raw.filter(isImageFile);
+  if (!imageFiles.length) return;
+
+  const existingKeys = new Set(BD.imgs.map(im => im.key).filter(Boolean));
+  const toLoad = [];
+  let skippedDupes = 0;
+  for (const f of imageFiles) {
+    const key = photoFileKey(f);
+    if (existingKeys.has(key) || inFlightPhotoKeys.has(key)) {
+      skippedDupes++;
+      continue;
+    }
+    existingKeys.add(key);
+    inFlightPhotoKeys.add(key);
+    toLoad.push({ file: f, key });
+  }
+
+  const total = toLoad.length;
+  if (!total) {
+    if (skippedDupes > 0) {
+      toast(skippedDupes + ' duplicate' + (skippedDupes > 1 ? 's' : '') + ' skipped');
+    }
+    return;
+  }
+
+  const BATCH_SIZE = 4;
+  let processed = 0;
+  let added = 0;
+  let failed = 0;
+
+  if (total > 1) toast('Adding 0 / ' + total + ' photos...', true);
+
+  try {
+    for (let start = 0; start < total; start += BATCH_SIZE) {
+      const batch = toLoad.slice(start, start + BATCH_SIZE);
+      const settled = await Promise.allSettled(
+        batch.map(item => decodePhotoFile(item.file, item.key))
+      );
+
+      // Append in exact original selection order
+      let batchAdded = 0;
+      for (let i = 0; i < settled.length; i++) {
+        processed++;
+        const res = settled[i];
+        inFlightPhotoKeys.delete(batch[i].key);
+        if (res.status === 'fulfilled' && res.value) {
+          BD.imgs.push(res.value);
+          added++;
+          batchAdded++;
+        } else {
+          failed++;
+        }
+      }
+
+      if (batchAdded > 0) thumbs();
+      if (total > 1 && processed < total) {
+        toast('Adding ' + processed + ' / ' + total + ' photos...', true);
+      }
+    }
+  } finally {
+    toLoad.forEach(item => inFlightPhotoKeys.delete(item.key));
+  }
+
+  const parts = [];
+  if (added > 0) parts.push(added + ' photo' + (added > 1 ? 's' : '') + ' added');
+  if (skippedDupes > 0) parts.push(skippedDupes + ' duplicate' + (skippedDupes > 1 ? 's' : '') + ' skipped');
+  if (failed > 0) parts.push(failed + ' file' + (failed > 1 ? 's' : '') + ' could not be read');
+  if (parts.length) toast(parts.join(' · '));
+}
+
+function hasFileDrag(e) {
+  return dragThumbIdx < 0 && e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+}
+
+$('drop').onclick = () => $('fPh').click();
+$('fPh').onchange = e => {
+  const files = Array.from(e.target.files || []);
+  e.target.value = '';
+  addPhotos(files);
+};
+['dragover', 'dragenter'].forEach(n => document.addEventListener(n, e => {
+  if (!hasFileDrag(e)) return;
+  e.preventDefault();
+  $('drop').classList.add('hv');
+}));
+['dragleave', 'drop'].forEach(n => document.addEventListener(n, e => {
+  if (!hasFileDrag(e)) return;
+  e.preventDefault();
+  $('drop').classList.remove('hv');
+  if (n === 'drop' && e.dataTransfer) {
+    const files = Array.from(e.dataTransfer.files || []);
+    addPhotos(files);
+  }
+}));
+
+$('bVid').onclick = () => $('fVid').click();
+$('fVid').onchange = e => { const f = e.target.files[0]; if (!f) return; if (vUrl) URL.revokeObjectURL(vUrl); vFile = f; vUrl = URL.createObjectURL(f); vEl.src = vUrl; vEl.onloadeddata = () => { hasVid = true; BD.card = true; $('xmode').value = 'video'; setPlay(true); }; vEl.onerror = () => toast('Could not read foreground video'); e.target.value = ''; };
+$('bVidX').onclick = () => { if (vUrl) { URL.revokeObjectURL(vUrl); vUrl = ''; } hasVid = false; BD.card = false; vEl.pause(); vEl.removeAttribute('src'); vFile = null; $('xmode').value = 'bg'; setPlay(true); };
+
+function seekTo(v, t) {
+  return new Promise(r => {
+    t = clamp(t, 0, Math.max(0, (v.duration || 0) - 0.001));
+    if (Math.abs(v.currentTime - t) < 0.0005 && v.readyState >= 2) return r();
+    v.addEventListener('seeked', () => r(), { once: true });
+    v.currentTime = t;
+  });
+}
+
+$('xcancel').onclick = () => { cancelled = true; };
+$('bExp').onclick = async () => {
+  const [w, h] = ASP[asp], fps = +$('fps').value, withV = hasVid && $('xmode').value === 'video', st = $('xstatus'), fill = $('xfill');
+  const cfg = await pickWebCodecsVideoConfig(w, h, fps); if (!cfg) { toast('MP4 export needs a recent Chrome or Edge.'); return; }
+  const exportDur = withV ? vEl.duration : dur;
+  const total = Math.max(1, Math.floor(exportDur * fps)); cancelled = false; setPlay(false);
+  $('modal').classList.add('open'); fill.style.width = '0'; st.textContent = 'Preparing...';
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+  const ev = document.createElement('video'); ev.muted = true; ev.playsInline = true;
+  const useBgVid = BD.bgType === 'video' && bgVid.has && bgVid.url;
+  const useBgXfade = useBgVid && BD.bgLoop === 'crossfade';
+  const bgEv1 = document.createElement('video'), bgEv2 = document.createElement('video');
+  [bgEv1, bgEv2].forEach(v => { v.muted = true; v.playsInline = true; v.preload = 'auto'; });
+  const prev = BD.card; let enc = null;
+  try {
+    if (withV) { ev.src = vUrl; await new Promise((r, j) => { ev.onloadeddata = r; ev.onerror = () => j(new Error('Foreground video failed to load')); }); }
+    if (useBgVid) {
+      bgEv1.src = bgVid.url;
+      await new Promise((r, j) => { bgEv1.onloadeddata = r; bgEv1.onerror = () => j(new Error('Background video failed to load')); });
+      if (useBgXfade) {
+        bgEv2.src = bgVid.url;
+        await new Promise((r, j) => { bgEv2.onloadeddata = r; bgEv2.onerror = () => j(new Error('Background video failed to load')); });
+      }
+    }
+    const audio = withV ? await encodeAudioTrackWebCodecs(vFile, st) : null; BD.card = withV;
+    let desc = null; const chunks = [];
+    enc = new VideoEncoder({ output: (ch, m) => { if (m && m.decoderConfig && m.decoderConfig.description && !desc) desc = m.decoderConfig.description; chunks.push(ch); }, error: e => { throw e; } }); enc.configure(cfg);
+    for (let i = 0; i < total && !cancelled; i++) {
+      const t = i / fps;
+      let bgSrc = null;
+      if (useBgVid) {
+        const bs = getBgVideoState(t, bgEv1.duration || bgVid.dur, BD.bgLoop, BD.bgXfade);
+        await seekTo(bgEv1, bs.t1);
+        if (bs.t2 !== null && bs.alpha2 > 0 && useBgXfade) {
+          await seekTo(bgEv2, bs.t2);
+          bgSrc = { v1: bgEv1, v2: bgEv2, alpha2: bs.alpha2 };
+        } else {
+          bgSrc = { v1: bgEv1, v2: null, alpha2: 0 };
+        }
+      }
+      if (withV) { await seekTo(ev, t); drawExportBase(x, ev, ...crop(ev, w, h), w, h, t, bgSrc, exportDur); }
+      else drawBackdrop(x, w, h, t, bgSrc, exportDur);
+      const fr = new VideoFrame(c, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) }); enc.encode(fr, { keyFrame: i % (fps * 2) === 0 }); fr.close();
+      while (enc.encodeQueueSize > 8 && !cancelled) await new Promise(r => setTimeout(r, 8));
+      if (i % 3 === 0) { fill.style.width = (i / total * 95) + '%'; st.textContent = 'Rendering frame ' + (i + 1) + ' / ' + total; }
+    }
+    if (!cancelled) {
+      st.textContent = 'Finishing MP4...'; await enc.flush();
+      const mux = new MiniMp4Muxer({ width: w, height: h, fps, videoDescription: desc, audioConfig: audio ? audio.config : null });
+      chunks.forEach(ch => mux.addVideoChunk(ch)); if (audio) audio.chunks.forEach(ch => mux.addAudioChunk(ch));
+      const u = URL.createObjectURL(mux.finalize()), a = document.createElement('a'); a.href = u; a.download = 'photoscroll_' + w + 'x' + h + '.mp4'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); toast('MP4 exported');
+    } else toast('Export cancelled');
+  } catch (e) { toast('Export failed: ' + (e.message || 'encoder error')); }
+  finally {
+    BD.card = prev;
+    try { if (enc && enc.state !== 'closed') enc.close(); } catch {}
+    $('modal').classList.remove('open');
+    ev.removeAttribute('src'); bgEv1.removeAttribute('src'); bgEv2.removeAttribute('src');
+    setPlay(true);
+  }
+};
+
+loadSettings();
+syncUI();
+setPlay(true);
+requestAnimationFrame(tick);
+addEventListener('resize', layout);
+})();
+</script></body></html>
